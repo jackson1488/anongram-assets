@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "abi": "arm64-v8a",
+  "modules": {
+    "libanongram_llama.so": {
+      "filename": "libanongram_llama.so",
+      "sizeBytes": 3929968,
+      "sha256": "a49bf9bff196b68037d29b57bf09280f51a953f2072e38ee360d99925cd455ea",
+      "url": "https://raw.githubusercontent.com/jackson1488/anongram-assets/main/libanongram_llama.so"
+    },
+    "libanongram_whisper.so": {
+      "filename": "libanongram_whisper.so",
+      "sizeBytes": 3381832,
+      "sha256": "3bd5f394841ddc2fe29196c54e9073fb25bc40ae630afd6e51b38d210f78f941",
+      "url": "https://raw.githubusercontent.com/jackson1488/anongram-assets/main/libanongram_whisper.so"
+    },
+    "libvosk.so": {
+      "filename": "libvosk.so",
+      "sizeBytes": 8862928,
+      "sha256": "29ddc0282af7e44c790f2a7dfbcf7ed9e557361dc1acf609142c89b792d714e1",
+      "url": "https://raw.githubusercontent.com/jackson1488/anongram-assets/main/libvosk.so"
+    },
+    "libtranslate-kit.so": {
+      "filename": "libtranslate-kit.so",
+      "sizeBytes": 10718488,
+      "sha256": "7c5982ccbec2cc14c7f1fa3486251c928eba5ba18312bbe7f35fcccf54367376",
+      "url": "https://raw.githubusercontent.com/jackson1488/anongram-assets/main/libtranslate-kit.so"
+    }
+  }
+}
