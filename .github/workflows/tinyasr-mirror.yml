@@ -1,0 +1,50 @@
+name: Publish verified TinyASR assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tinyasr/**'
+      - '.github/workflows/tinyasr-mirror.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tinyasr-mirror
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Download and verify pinned upstream assets
+        run: |
+          set -euo pipefail
+          python3 tinyasr/mirror.py "$RUNNER_TEMP/tinyasr-assets"
+          (cd "$RUNNER_TEMP/tinyasr-assets" && sha256sum -c SHA256SUMS)
+      - name: Publish release only after all assets are uploaded
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$(jq -r .releaseTag tinyasr/manifest.json)"
+          dir="$RUNNER_TEMP/tinyasr-assets"
+          if gh release view "$tag" --json isDraft >/dev/null 2>&1; then
+            if [[ "$(gh release view "$tag" --json isDraft --jq '.isDraft')" != true ]]; then
+              echo "Release already published. Won't mutate immutable release."
+              gh release view "$tag" --json assets > "$RUNNER_TEMP/actual.json"
+              python3 tinyasr/verify-release.py "$RUNNER_TEMP/actual.json"
+              exit 0
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title 'TinyASR inference assets v1' --notes 'Pinned Apache-2.0 upstream source and inference model mirror. See manifest.json, SHA256SUMS, MODELS-LICENSE, and the bundled source LICENSE. All model packages were verified against the original Hugging Face LFS SHA256.'
+          fi
+          gh release upload "$tag" "$dir"/* --clobber
+          gh release view "$tag" --json assets > "$RUNNER_TEMP/actual.json"
+          python3 tinyasr/verify-release.py "$RUNNER_TEMP/actual.json"
+          gh release edit "$tag" --draft=false --latest=false
+          echo "Published: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"
